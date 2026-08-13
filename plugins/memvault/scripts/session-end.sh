@@ -37,7 +37,7 @@ case "$?" in
   0) ;;
   127)
     memvault_warn "\`memvault\` is not on PATH for hooks, so nothing was queued. Install it with" \
-      "\`uv tool install \"memvault[semantic]\"\`, or set MEMVAULT_BIN to its full path."
+      "\`uv tool install \"memvault-cli[semantic]\"\`, or set MEMVAULT_BIN to its full path."
     ;;
   *)
     memvault_warn "\`memvault ingest --enqueue\` failed — this session's material stays in the" \
