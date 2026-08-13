@@ -28,7 +28,7 @@ This repository is both the **marketplace** and the **plugin**, so installing it
 1. The engine, on your PATH:
 
    ```bash
-   uv tool install "memvault[semantic]"
+   uv tool install "memvault-cli[semantic]"
    ```
 
    The `semantic` extra is the embedding model. Without it everything still works and recall
