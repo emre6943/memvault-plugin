@@ -1,0 +1,21 @@
+{
+  "name": "memvault",
+  "owner": {
+    "name": "MemVault",
+    "url": "https://github.com/emre6943/memvault-plugin"
+  },
+  "metadata": {
+    "description": "A file-first memory engine for Claude Code: your vault is a git repository of Markdown, and nothing else outlives it.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "memvault",
+      "source": "./plugins/memvault",
+      "description": "Recall, reflection, and idle-triggered ingestion against your own vault of Markdown.",
+      "version": "0.1.0",
+      "category": "productivity",
+      "keywords": ["memory", "notes", "search", "vault", "mcp"]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "memvault",
+  "version": "0.1.0",
+  "description": "Memory that lives in your own git repository: hybrid recall, a weekly reflection pass, and ingestion that fires when your sessions go quiet.",
+  "author": {
+    "name": "MemVault"
+  },
+  "homepage": "https://github.com/emre6943/memvault-plugin",
+  "repository": "https://github.com/emre6943/memvault-plugin",
+  "license": "MIT",
+  "keywords": ["memory", "notes", "search", "vault", "mcp"],
+  "userConfig": {
+    "vault_dir": {
+      "type": "directory",
+      "description": "Your vault: the git repository of Markdown this plugin reads, files into, and searches. Create one with `memvault init <path>`, or adopt an existing notes folder with `memvault init --adopt <path>`.",
+      "required": true
+    }
+  }
+}

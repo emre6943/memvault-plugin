@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "memvault": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "memvault[semantic]==0.1.0",
+        "memvault",
+        "mcp",
+        "${user_config.vault_dir}"
+      ]
+    }
+  }
+}
