@@ -123,7 +123,7 @@ hook, and `memvault doctor` is the second opinion.
 | `MEMVAULT_VAULT` | the configured vault's **name**, if your config has more than one. Without it the hooks act on `default_vault` |
 | `CLAUDE_PLUGIN_DATA` | where the plugin keeps its small state. Never `CLAUDE_PLUGIN_ROOT` — that is the install cache and moves on every update |
 
-The MCP server is spawned as a **pinned** `uvx --from "memvault[semantic]==0.1.0"`. Pinning is
+The MCP server is spawned as a **pinned** `uvx --from "memvault-cli[semantic]==0.1.0"`. Pinning is
 deliberate: `uvx` otherwise resolves "latest" at every session spawn, which is both a startup
 delay and a silent upgrade. To use your installed copy instead, override the server in your own
 `.mcp.json`:
