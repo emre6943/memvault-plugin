@@ -1,6 +1,6 @@
 # memvault-plugin
 
-A Claude Code plugin for [MemVault](https://github.com/emre6943/MemVault) — a file-first memory
+A Claude Code plugin for [MemVault](https://github.com/emre6943/memvault) — a file-first memory
 engine whose whole storage layer is a git repository of Markdown you own.
 
 The plugin is the Claude Code half of that: it points a session at your vault, briefs it on what
