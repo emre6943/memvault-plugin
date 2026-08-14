@@ -21,6 +21,22 @@ This repository is both the **marketplace** and the **plugin**, so installing it
 | **SessionStart hook** | a short brief: inbox depth, the last reflection, reminders due today, where this project's memory goes |
 | **SessionEnd hook** | queues a debounced ingest that fires once your sessions go quiet |
 
+## Limiting which projects are routed
+
+By default the plugin routes every project you open into `<vault>/memory/auto/<project>`. If some
+of the repositories on your machine belong somewhere else — a work checkout you open with the same
+config, a client's repo — put a scope file at the root of your vault:
+
+```
+# <vault>/.memvault-automemory-scope — one absolute path prefix per line
+/Users/you/Developer/personal
+```
+
+Only projects underneath one of those prefixes are claimed. Everything else is left completely
+alone: no `settings.local.json` is written, no memory directory is created, and the hook says so
+on stderr. Delete the file to go back to routing everything.
+
+
 ## Install
 
 **Prerequisites**

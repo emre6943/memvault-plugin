@@ -127,6 +127,35 @@ test_unconfigured_plugin_writes_nothing() {
   return 0
 }
 
+# A scope file is how a vault says "these projects are mine". Without this gate the hook claims
+# every directory a session opens in — including a work checkout opened with the personal config,
+# whose memory would then route into a personal vault. That happened once, on 2026-08-14.
+test_project_outside_the_scope_is_refused() {
+  populated_vault
+  git_project work-api
+  printf '%s\n' "$HOME/somewhere-else" >"$VAULT/.memvault-automemory-scope"
+  run_ensure "$PROJECT"
+
+  assert_equals "$HOOK_STATUS" 0 "exit status"
+  assert_empty "$HOOK_STDOUT" "stdout"
+  assert_contains "$HOOK_STDERR" "outside the vault" "stderr"
+  [ -f "$PROJECT/.claude/settings.local.json" ] && fail "settings file was written anyway"
+  [ -d "$VAULT/memory/auto/work-api" ] && fail "memory directory was created anyway"
+  rm -f "$VAULT/.memvault-automemory-scope"
+  return 0
+}
+
+test_project_inside_the_scope_is_routed() {
+  populated_vault
+  git_project in-scope-api
+  printf '# comment\n\n%s\n' "$(dirname "$PROJECT")" >"$VAULT/.memvault-automemory-scope"
+  run_ensure "$PROJECT"
+
+  assert_equals "$HOOK_STDOUT" "$VAULT/memory/auto/in-scope-api" "routed directory"
+  rm -f "$VAULT/.memvault-automemory-scope"
+  return 0
+}
+
 run_test "routes a fresh project" test_routes_a_fresh_project
 run_test "second run is a no-op" test_second_run_is_a_no_op
 run_test "preserves other settings" test_preserves_other_settings
@@ -134,5 +163,7 @@ run_test "refuses a value it did not write" test_refuses_a_value_it_did_not_writ
 run_test "same-name repositories do not share memory" test_same_name_repositories_do_not_share_memory
 run_test "non-repository falls back to the directory name" test_non_repository_falls_back_to_the_directory_name
 run_test "unconfigured plugin writes nothing" test_unconfigured_plugin_writes_nothing
+run_test "project outside the scope is refused" test_project_outside_the_scope_is_refused
+run_test "project inside the scope is routed" test_project_inside_the_scope_is_routed
 
 summary "ensure-automemory"

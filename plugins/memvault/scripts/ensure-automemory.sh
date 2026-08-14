@@ -31,6 +31,9 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 #: File inside a routed memory directory naming the absolute git root that owns it.
 CLAIM_FILE=".memvault-project"
+#: Optional file at the vault root limiting which projects may be claimed (one path prefix
+#: per line). Absent or empty means every project is in scope.
+SCOPE_FILE=".memvault-automemory-scope"
 
 project_dir="${1:-$PWD}"
 vault_dir="$(memvault_vault_dir)"
@@ -58,6 +61,34 @@ if [ -z "$project_root" ]; then
   memvault_warn "$project_root is not a git repository — using the directory name as the project."
 fi
 project_name="$(basename "$project_root")"
+
+# Scope gate. Without it this hook claims every directory a session is ever opened in — including
+# repositories that belong to a different life (a work checkout opened with the personal config),
+# whose memory then routes into a personal vault it has no business being in. When the vault
+# carries a scope file, only projects underneath one of its prefixes are claimed; without one the
+# behaviour is unchanged, which is what a single-vault adopter wants.
+#
+# Format: one absolute path prefix per line, `#` comments and blank lines ignored.
+scope_file="$vault_dir/$SCOPE_FILE"
+if [ -s "$scope_file" ]; then
+  in_scope=0
+  # Both sides are resolved before comparing. `git rev-parse --show-toplevel` reports a path with
+  # symlinks already resolved, so a prefix written the way a human refers to the directory
+  # (`/tmp/...`, or anything reached through a symlinked home) would never match the string it is
+  # compared against, and the project would be refused with no way to tell why.
+  project_real="$(cd -- "$project_root" 2>/dev/null && pwd -P || printf '%s' "$project_root")"
+  while IFS= read -r prefix || [ -n "$prefix" ]; do
+    case "$prefix" in '' | '#'*) continue ;; esac
+    prefix="${prefix%/}"
+    prefix="$(cd -- "$prefix" 2>/dev/null && pwd -P || printf '%s' "$prefix")"
+    case "$project_real/" in "$prefix"/*) in_scope=1; break ;; esac
+  done <"$scope_file"
+  if [ "$in_scope" -eq 0 ]; then
+    memvault_warn "$project_root is outside the vault's auto-memory scope ($SCOPE_FILE)" \
+      "— not routed, and nothing was written to this project."
+    exit 0
+  fi
+fi
 
 auto_root="$vault_dir/memory/auto"
 memory_dir="$auto_root/$project_name"
