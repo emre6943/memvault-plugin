@@ -12,6 +12,7 @@
   "userConfig": {
     "vault_dir": {
       "type": "directory",
+      "title": "Vault directory",
       "description": "Your vault: the git repository of Markdown this plugin reads, files into, and searches. Create one with `memvault init <path>`, or adopt an existing notes folder with `memvault init --adopt <path>`.",
       "required": true
     }
