@@ -1,6 +1,6 @@
 ---
 name: reflect
-description: Session reflection for any project. Audits the working repo's own context files (CLAUDE.md, AGENTS.md, agents, doc drift) and writes durable memory about the project into your vault (repos/<name>/ learnings, quirks, reflect-log, adhoc notes). Use when a session had something worth remembering — fixes, decisions, surprises, drift, or finished work. Project-agnostic and polyglot (TS / Python / Rust / Go / Flutter).
+description: Session reflection. Audits the repo's CLAUDE.md / AGENTS.md for drift and writes durable project memory (learnings, quirks, adhoc notes) into your vault. Use when a session produced something worth remembering. Triggers on "/reflect", "reflect on this session".
 ---
 
 # /reflect
@@ -74,14 +74,8 @@ entry are written.
 
 ### 4.1 Git delta
 
-```bash
-git rev-parse --short HEAD
-git log <last-commit>..HEAD --oneline --stat   # or `git log -20 --oneline --stat` on a first run
-git status --short
-```
-
-Categorise the changed files (server, frontend, mobile, config, database, docs, scripts, tests,
-other) and note anything uncommitted.
+`git log <last-commit>..HEAD --oneline --stat` (or the last 20 commits on a first run) plus
+`git status --short`. Note anything uncommitted.
 
 ### 4.2 Walk every context file
 
@@ -108,8 +102,7 @@ rather than edit** — agents are too sensitive to silent rewrites.
 
 ### 4.4 New TODOs
 
-In the files changed since the last reflection, list TODO/FIXME/XXX/HACK markers that are **new**
-in this delta. Not every marker in the repo.
+List TODO/FIXME/XXX/HACK markers that are **new in this delta** — not every marker in the repo.
 
 ## Phase 5 — Stack checks
 
@@ -297,12 +290,8 @@ but there is no separate project layer. Write adhoc notes and learnings under
 
 ## Notes for the executor
 
-- **Never destructive.** `learnings.md`, `quirks.md`, `reflect-log.md` are append-only. Context
-  file edits are surgical, one section at a time. Agent files are surface-don't-edit by default.
-- **Never skip the synthesis.** Always show what you intend to write before writing it.
-- **Empty entries are noise.** Don't append "no learnings this session". Skip the section.
-- **Dates are `YYYY-MM-DD`**, and one run uses one date across every file it touches.
-- **Prefer surgical edits** over rewriting a file that already exists.
-- Follow the repo's own commit conventions — read `git log --oneline` before writing a message.
-- If `$ARGUMENTS` carries free-form notes about the session, they are hints about what to
-  capture. Use them in the synthesis.
+- Agent files are surface-don't-edit by default; context-file edits are surgical, one section at
+  a time.
+- Empty entries are noise. Don't append "no learnings this session" — skip the section.
+- One run uses one `YYYY-MM-DD` date across every file it touches.
+- Free-form notes in `$ARGUMENTS` are hints about what to capture; use them in the synthesis.

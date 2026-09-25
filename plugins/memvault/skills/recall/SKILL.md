@@ -1,6 +1,6 @@
 ---
 name: recall
-description: Hybrid keyword + semantic search over your vault, returning cited vault-relative paths to open. Use before answering from memory, before starting work on a recurring topic, or whenever a past decision might already be written down. Triggers on "/recall", "what do I know about", "did I write anything about", "have we decided this before", "search my vault", "look this up in the vault".
+description: Search your MemVault vault (hybrid keyword + semantic) and return cited vault-relative paths to open. Use before answering from memory or when a past decision may already be written down. Triggers on "/recall", "what do I know about", "have we decided this before", "search my vault".
 ---
 
 # /recall — ask the vault what it already knows

@@ -1,6 +1,6 @@
 ---
 name: sign-off
-description: End-of-session sign-off for any project. Makes the repo safe to walk away from — verifies and commits the working tree behind a quality gate, then runs /reflect to sync docs and vault memory, and prints a "safe to leave" summary. Use when wrapping up a session so the next one starts clean. Project-agnostic and polyglot (TS / Python / Rust / Go / Flutter).
+description: End-of-session wrap-up. Runs the project's checks, commits the work if green, runs /reflect, and prints a safe-to-leave summary. Use when finishing a session. Triggers on "/sign-off", "wrap up", "sign off".
 ---
 
 # /sign-off
@@ -63,12 +63,10 @@ once Phase 2 is green.
 
 1. Stage deliberately. If there is clearly unrelated work in the tree, surface it rather than
    sweeping it into the commit.
-2. Write the message in the repo's own convention — read `git log --oneline` first. Imperative,
-   short summary line, body bullets when the change has more than one concern.
+2. Write the message in the repo's own convention (`git log --oneline`).
 3. Push only if the user asked for it or the project's convention is to push at sign-off. A
    commit is recoverable; a push is somebody else's problem to unwind.
 
-Then confirm `git status -sb` says what you think it says.
 
 ## Phase 4 — Reflect
 
@@ -121,8 +119,6 @@ nothing is half-finished. Anything else is **NEEDS ATTENTION** with the specific
 
 ## Notes for the executor
 
-- **Never commit broken code.** The quality gate is a hard gate, not advice.
-- **Don't re-run reflect's writes here.** Phase 4 delegates entirely.
 - A clean, already-pushed repo is a valid sign-off: skip Phases 2–3, still reflect and summarise.
 - If a push fails, report the actual error. Do not change remotes, create repositories, or
   force anything to make a failure go away.
