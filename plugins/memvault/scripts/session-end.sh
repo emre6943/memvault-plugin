@@ -15,6 +15,9 @@
 
 set -u
 
+# Inside session capture's own summarising `claude` process: nothing to clear, nothing to queue.
+[ -z "${MEMVAULT_CAPTURE_CHILD:-}" ] || exit 0
+
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source-path=SCRIPTDIR source=./common.sh
 . "$SCRIPT_DIR/common.sh"

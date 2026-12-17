@@ -18,6 +18,11 @@
 
 set -u
 
+# Inside session capture's own summarising `claude` process: no brief, no session marker. That
+# process is a one-shot child of the engine, and announcing it would hold up the very pass that
+# spawned it.
+[ -z "${MEMVAULT_CAPTURE_CHILD:-}" ] || exit 0
+
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source-path=SCRIPTDIR source=./common.sh
 . "$SCRIPT_DIR/common.sh"
@@ -153,6 +158,22 @@ reminder_lines() {
   ' "$file"
 }
 
+# Recent session notes for this project, from `memvault context`. The engine routes the working
+# directory through the vault allowlists and prints nothing for a project no vault claims, and it
+# caps the block itself (`--budget`), so this only relays it.
+CONTEXT_BUDGET_TOKENS=700
+session_context="$(memvault_run context --cwd "$cwd" --budget "$CONTEXT_BUDGET_TOKENS" 2>/dev/null || true)"
+
+# One line when session capture needs a human; silence when it is healthy.
+# shellcheck disable=SC2016
+capture_line() {
+  local report
+  report="$(memvault_run capture --status 2>/dev/null)" && return 0
+  [ -n "$report" ] || return 0
+  printf -- '- session capture needs attention: %s — run `memvault capture --status`\n' \
+    "$(printf '%s\n' "$report" | grep -E '^(STALE|STUCK)' | head -1 | sed -E 's/^[A-Z]+[[:space:]]+//')"
+}
+
 # shellcheck disable=SC2016
 build_brief() {
   local reminders
@@ -165,8 +186,12 @@ build_brief() {
     printf '%s\n' "$reminders" | sed 's/^/  /'
   fi
   [ -z "$memory_dir" ] || printf -- '- auto-memory for this project: %s\n' "$memory_dir"
+  capture_line
   printf -- '- search the vault before answering from memory: the `/recall` skill, or the memvault MCP `recall` tool. Both return cited paths to open.\n'
   printf -- '- anything worth remembering later belongs in the inbox (`write_inbox`), not only in this conversation.\n'
+  if [ -n "$session_context" ]; then
+    printf '\n%s\n' "$session_context"
+  fi
 }
 
 brief="$(build_brief)"

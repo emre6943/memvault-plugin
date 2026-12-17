@@ -18,8 +18,10 @@ This repository is both the **marketplace** and the **plugin**, so installing it
 | **`/reflect`** | audits the repo you are working in and writes durable memory about it into the vault |
 | **`/sign-off`** | quality gate, commit, reflect, and an honest "safe to leave" summary |
 | **MCP server** | `recall`, `write_inbox`, `write_note`, `vault_status` — the two writers are narrow by design |
-| **SessionStart hook** | a short brief: inbox depth, the last reflection, reminders due today, where this project's memory goes |
+| **SessionStart hook** | a short brief: inbox depth, the last reflection, reminders due today, where this project's memory goes, and the project's recent session notes (`memvault context`) |
 | **SessionEnd hook** | queues a debounced ingest that fires once your sessions go quiet |
+| **SessionEnd + Stop capture** | queues the session for a session note (`memvault capture --enqueue`); a detached flush summarises it with one model call, writes `sessions/YYYY/MM/…md` into the vault its project routes to, commits and pushes |
+| **`scripts/capture-doctor.sh`** | capture health: queue depth, oldest queued session, held sessions, last successful flush |
 
 ## Limiting which projects are routed
 
