@@ -164,14 +164,13 @@ reminder_lines() {
 CONTEXT_BUDGET_TOKENS=700
 session_context="$(memvault_run context --cwd "$cwd" --budget "$CONTEXT_BUDGET_TOKENS" 2>/dev/null || true)"
 
-# One line when session capture needs a human; silence when it is healthy.
-# shellcheck disable=SC2016
-capture_line() {
+# What the engine wants a starting session to know about capture, at most two lines: a problem a
+# person must act on, and that this project gets no session notes. Silence when all is well. The
+# same call asks for a sync, so notes written elsewhere arrive while the session is young.
+capture_lines() {
   local report
-  report="$(memvault_run capture --status 2>/dev/null)" && return 0
-  [ -n "$report" ] || return 0
-  printf -- '- session capture needs attention: %s — run `memvault capture --status`\n' \
-    "$(printf '%s\n' "$report" | grep -E '^(STALE|STUCK)' | head -1 | sed -E 's/^[A-Z]+[[:space:]]+//')"
+  report="$(memvault_run capture --session-start --cwd "$cwd" 2>/dev/null)" || return 0
+  [ -z "$report" ] || printf '%s\n' "$report" | sed 's/^/- /'
 }
 
 # shellcheck disable=SC2016
@@ -186,7 +185,7 @@ build_brief() {
     printf '%s\n' "$reminders" | sed 's/^/  /'
   fi
   [ -z "$memory_dir" ] || printf -- '- auto-memory for this project: %s\n' "$memory_dir"
-  capture_line
+  capture_lines
   printf -- '- search the vault before answering from memory: the `/recall` skill, or the memvault MCP `recall` tool. Both return cited paths to open.\n'
   printf -- '- anything worth remembering later belongs in the inbox (`write_inbox`), not only in this conversation.\n'
   if [ -n "$session_context" ]; then

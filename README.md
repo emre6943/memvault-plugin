@@ -21,6 +21,7 @@ This repository is both the **marketplace** and the **plugin**, so installing it
 | **SessionStart hook** | a short brief: inbox depth, the last reflection, reminders due today, where this project's memory goes, and the project's recent session notes (`memvault context`) |
 | **SessionEnd hook** | queues a debounced ingest that fires once your sessions go quiet |
 | **SessionEnd + Stop capture** | queues the session for a session note (`memvault capture --enqueue`); a detached flush summarises it with one model call, writes `sessions/YYYY/MM/…md` into the vault its project routes to, commits and pushes |
+| **SessionStart capture check** | one line when capture or a vault's sync needs attention, and one when the project is listed in no vault, with the config line that adds it; also asks the engine to exchange commits with the remote (`memvault capture --session-start`) |
 | **`scripts/capture-doctor.sh`** | capture health: queue depth, oldest queued session, held sessions, last successful flush |
 
 ## Limiting which projects are routed

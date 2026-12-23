@@ -11,7 +11,7 @@ set -u
 . "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
 #: An engine stub that also saves what it read on stdin, and answers `context` and
-#: `capture --status` the way the real engine would. CAPTURE_STATUS sets the status exit code.
+#: `capture --session-start` and `--status` the way the real engine would. CAPTURE_STATUS sets the status exit code.
 install_capture_stub() {
   local status_code="${1:-0}"
   cat >"$SANDBOX/bin/memvault" <<EOF
@@ -20,6 +20,10 @@ printf '%s\n' "\$*" >> "$SANDBOX/engine-calls.log"
 case "\$*" in
   *"capture --enqueue"*) cat > "$SANDBOX/enqueue-stdin" ;;
   *"context --cwd"*) printf 'Recent sessions for api (session notes in the vault):\n- 2026-12-15 — Fixed the parser (sessions/2026/12/2026-12-15-fixed-abcd1234.md)\n' ;;
+  *"capture --session-start"*)
+    [ "$status_code" -eq 0 ] || printf 'session capture needs attention: 1 session(s) held\nno session notes for project api\n'
+    exit 0
+    ;;
   *"capture --status"*)
     if [ "$status_code" -ne 0 ]; then
       printf 'STALE    capture queue: 3 session(s), oldest 1600m — run memvault capture --flush\n'
@@ -129,7 +133,20 @@ test_brief_flags_unhealthy_capture() {
   run_hook "$SCRIPTS/session-start.sh" "$(session_start_payload sess-1 "$PROJECT")"
 
   brief="$(brief_from_stdout)"
-  assert_contains "$brief" "session capture needs attention: capture queue: 3 session(s)" "brief"
+  assert_contains "$brief" "- session capture needs attention: 1 session(s) held" "brief"
+  assert_contains "$brief" "- no session notes for project api" "brief"
+  assert_contains "$(engine_calls)" "capture --session-start --cwd $PROJECT" "engine call"
+}
+
+# An engine from before `--session-start` rejects it. Its usage text is not news for a session.
+test_brief_ignores_an_engine_that_lacks_the_flag() {
+  populated_vault
+  git_project api
+  install_engine_stub 2
+  run_hook "$SCRIPTS/session-start.sh" "$(session_start_payload sess-1 "$PROJECT")"
+
+  assert_equals "$HOOK_STATUS" 0 "exit status"
+  assert_not_contains "$(brief_from_stdout)" "usage" "brief"
 }
 
 test_doctor_relays_engine_status() {
@@ -166,6 +183,7 @@ run_test "unreachable engine names the fix" test_unreachable_engine_names_the_fi
 run_test "unconfigured plugin exits 0" test_unconfigured_plugin_exits_zero
 run_test "brief carries recent session context" test_brief_carries_recent_session_context
 run_test "brief flags unhealthy capture" test_brief_flags_unhealthy_capture
+run_test "brief ignores an engine that lacks the flag" test_brief_ignores_an_engine_that_lacks_the_flag
 run_test "doctor relays engine status" test_doctor_relays_engine_status
 run_test "doctor without engine says MISSING" test_doctor_without_engine_says_missing
 
