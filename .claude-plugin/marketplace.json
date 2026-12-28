@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "A file-first memory engine for Claude Code: your vault is a git repository of Markdown, and nothing else outlives it.",
-    "version": "0.1.0"
+    "version": "0.2.0-rc.1"
   },
   "plugins": [
     {
       "name": "memvault",
       "source": "./plugins/memvault",
       "description": "Recall, reflection, and idle-triggered ingestion against your own vault of Markdown.",
-      "version": "0.1.0",
+      "version": "0.2.0-rc.1",
       "category": "productivity",
       "keywords": ["memory", "notes", "search", "vault", "mcp"]
     }

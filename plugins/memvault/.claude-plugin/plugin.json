@@ -1,6 +1,6 @@
 {
   "name": "memvault",
-  "version": "0.1.0",
+  "version": "0.2.0-rc.1",
   "description": "Memory that lives in your own git repository: hybrid recall, a weekly reflection pass, and ingestion that fires when your sessions go quiet.",
   "author": {
     "name": "MemVault"
